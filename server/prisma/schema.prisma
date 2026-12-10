@@ -8,24 +8,41 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  memberships  Membership[]
-  tasksCreated Task[]   @relation("TaskCreator")
-  tasksAssigned Task[]  @relation("TaskAssignee")
+  id            String       @id @default(uuid())
+  name          String
+  email         String       @unique
+  passwordHash  String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  memberships   Membership[]
+  tasksCreated  Task[]       @relation("TaskCreator")
+  tasksAssigned Task[]       @relation("TaskAssignee")
+  auditLogs     AuditLog[]
 }
 
 model Organization {
   id          String       @id @default(uuid())
   name        String
   slug        String       @unique
+  settings    Json         @default("{}")
   createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
   memberships Membership[]
   projects    Project[]
+  auditLogs   AuditLog[]
+}
+
+model AuditLog {
+  id             String       @id @default(uuid())
+  organizationId String
+  actorId        String
+  action         String
+  metadata       Json         @default("{}")
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  actor          User         @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }
 
 model Membership {
